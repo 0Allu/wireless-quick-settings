@@ -1,10 +1,10 @@
-# Better Wireless Menu
+# Wireless Quick Settings
 
 Wi-Fi and Bluetooth quick settings for Windows 11, in a system tray flyout. Turn
 either radio on or off, join a network, and connect or disconnect Bluetooth
 headphones and speakers without opening Settings.
 
-![Better Wireless Menu demo](https://raw.githubusercontent.com/0Allu/better-wireless-menu/main/assets/better-wireless-menu-demo.png)
+![Wireless Quick Settings demo](https://raw.githubusercontent.com/0Allu/wireless-quick-settings/main/assets/wireless-quick-settings-demo.png)
 
 Click the tray icon to open or close the flyout. If the icon is hidden, open the
 tray overflow menu and drag it onto the taskbar.
