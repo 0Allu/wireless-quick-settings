@@ -1,11 +1,11 @@
 // ==WindhawkMod==
-// @id              better-wireless-menu
-// @name            Better Wireless Menu
+// @id              wireless-quick-settings
+// @name            Wireless Quick Settings
 // @description     Control Wi-Fi and Bluetooth from a system tray flyout
 // @version         1.0.0
 // @author          0Allu
 // @github          https://github.com/0Allu
-// @homepage        https://github.com/0Allu/better-wireless-menu
+// @homepage        https://github.com/0Allu/wireless-quick-settings
 // @donateUrl       https://ko-fi.com/0allu
 // @include         windhawk.exe
 // @compilerOptions -lole32 -loleaut32 -lshell32 -lgdi32 -luser32 -ldwmapi -ladvapi32 -lmsimg32 -lgdiplus -ld2d1 -ldwrite -lwlanapi -lruntimeobject -lshlwapi -lsetupapi
@@ -14,13 +14,13 @@
 
 // ==WindhawkModReadme==
 /*
-# Better Wireless Menu
+# Wireless Quick Settings
 
 Wi-Fi and Bluetooth quick settings for Windows 11, in a system tray flyout. Turn
 either radio on or off, join a network, and connect or disconnect Bluetooth
 headphones and speakers without opening Settings.
 
-![Better Wireless Menu demo](https://raw.githubusercontent.com/0Allu/better-wireless-menu/main/assets/better-wireless-menu-demo.png)
+![Wireless Quick Settings demo](https://raw.githubusercontent.com/0Allu/wireless-quick-settings/main/assets/wireless-quick-settings-demo.png)
 
 Click the tray icon to open or close the flyout. If the icon is hidden, open the
 tray overflow menu and drag it onto the taskbar.
@@ -629,7 +629,7 @@ void OpenWlan() {
     static bool logged;
     if (WlanOpenHandle(2, nullptr, &version, &g_wlan) != ERROR_SUCCESS) {
         g_wlan = nullptr;
-        if (!logged) Wh_Log(L"WirelessMenu: WLAN AutoConfig unavailable");
+        if (!logged) Wh_Log(L"WirelessQuickSettings: WLAN AutoConfig unavailable");
         logged = true;
         return;
     }
@@ -642,7 +642,7 @@ void OpenWlan() {
         g_wlan, WLAN_NOTIFICATION_SOURCE_ACM | WLAN_NOTIFICATION_SOURCE_MSM, TRUE,
         WlanNotificationCallback, nullptr, nullptr, nullptr);
     if (result != ERROR_SUCCESS) {
-        Wh_Log(L"WirelessMenu: WLAN notifications unavailable, error %lu", result);
+        Wh_Log(L"WirelessQuickSettings: WLAN notifications unavailable, error %lu", result);
     }
 }
 
@@ -684,11 +684,11 @@ IRadioManager* RadioManager() {
                                     reinterpret_cast<void**>(&g_radioManager))) ||
             !g_radioManager) {
             g_radioManager = nullptr;
-            Wh_Log(L"WirelessMenu: airplane mode is not available");
+            Wh_Log(L"WirelessQuickSettings: airplane mode is not available");
         } else if (FAILED(g_radioManager->IsRMSupported(&supported)) || !supported) {
             g_radioManager->Release();
             g_radioManager = nullptr;
-            Wh_Log(L"WirelessMenu: airplane mode is not supported");
+            Wh_Log(L"WirelessQuickSettings: airplane mode is not supported");
         }
     }
     return g_radioManager;
@@ -708,7 +708,7 @@ std::wstring SetAirplaneMode(bool on) {
     IRadioManager* manager = RadioManager();
     HRESULT result = manager ? manager->SetSystemRadioState(on ? FALSE : TRUE) : E_NOINTERFACE;
     if (SUCCEEDED(result)) return {};
-    Wh_Log(L"WirelessMenu: airplane mode change failed: 0x%08lX",
+    Wh_Log(L"WirelessQuickSettings: airplane mode change failed: 0x%08lX",
            static_cast<unsigned long>(result));
     return on ? L"Couldn't turn on airplane mode" : L"Couldn't turn off airplane mode";
 }
@@ -738,7 +738,7 @@ void RefreshRadios(bool force) {
             accessRequested = true;
             auto access = radios::Radio::RequestAccessAsync().get();
             if (access != radios::RadioAccessStatus::Allowed) {
-                Wh_Log(L"WirelessMenu: radio access status %d", static_cast<int>(access));
+                Wh_Log(L"WirelessQuickSettings: radio access status %d", static_cast<int>(access));
             }
         }
         std::optional<radios::Radio> wifi, bluetoothRadio;
@@ -749,10 +749,10 @@ void RefreshRadios(bool force) {
         TrackRadio(g_wifiRadio, g_wifiRadioRevoker, wifi);
         TrackRadio(g_bluetoothRadio, g_bluetoothRadioRevoker, bluetoothRadio);
     } catch (winrt::hresult_error const& error) {
-        Wh_Log(L"WirelessMenu: radios unavailable: 0x%08X",
+        Wh_Log(L"WirelessQuickSettings: radios unavailable: 0x%08X",
                static_cast<unsigned>(error.code()));
     } catch (...) {
-        Wh_Log(L"WirelessMenu: radios unavailable");
+        Wh_Log(L"WirelessQuickSettings: radios unavailable");
     }
 }
 
@@ -812,7 +812,7 @@ bool SetWlanRadio(bool on) {
         if (result == ERROR_SUCCESS) {
             changed = true;
         } else {
-            Wh_Log(L"WirelessMenu: WLAN radio change failed, error %lu", result);
+            Wh_Log(L"WirelessQuickSettings: WLAN radio change failed, error %lu", result);
         }
     }
     WlanFreeMemory(radio);
@@ -1132,10 +1132,10 @@ void ReadDevices(std::vector<PairedDevice>& devices) {
             }
         }
     } catch (winrt::hresult_error const& error) {
-        Wh_Log(L"WirelessMenu: Bluetooth devices unavailable: 0x%08X",
+        Wh_Log(L"WirelessQuickSettings: Bluetooth devices unavailable: 0x%08X",
                static_cast<unsigned>(error.code()));
     } catch (...) {
-        Wh_Log(L"WirelessMenu: Bluetooth devices unavailable");
+        Wh_Log(L"WirelessQuickSettings: Bluetooth devices unavailable");
     }
     for (auto& device : devices) {
         if (device.connected) device.battery = ReadBattery(device.container);
@@ -1244,7 +1244,7 @@ std::wstring ConnectNetwork(const Task& task) {
         DWORD result = WlanSetProfile(g_wlan, &g_wlanInterface, 0, xml.c_str(), nullptr, TRUE,
                                       nullptr, &reason);
         if (result != ERROR_SUCCESS) {
-            Wh_Log(L"WirelessMenu: saving a profile failed, error %lu, reason %lu", result, reason);
+            Wh_Log(L"WirelessQuickSettings: saving a profile failed, error %lu, reason %lu", result, reason);
             return reason == WLAN_REASON_CODE_SUCCESS
                 ? L"Windows couldn't save this network."
                 : L"The network security key isn't valid.";
@@ -1258,7 +1258,7 @@ std::wstring ConnectNetwork(const Task& task) {
     parameters.dot11BssType = dot11_BSS_type_infrastructure;
     DWORD result = WlanConnect(g_wlan, &g_wlanInterface, &parameters, nullptr);
     if (result != ERROR_SUCCESS) {
-        Wh_Log(L"WirelessMenu: connecting failed, error %lu", result);
+        Wh_Log(L"WirelessQuickSettings: connecting failed, error %lu", result);
         if (g_createdProfile == profile) DeleteCreatedProfile();
         return L"Couldn't connect to this network.";
     }
@@ -1292,9 +1292,9 @@ std::wstring SetRadio(bool wifi, bool on) {
             auto status = radio->SetStateAsync(on ? radios::RadioState::On
                                                   : radios::RadioState::Off).get();
             if (status == radios::RadioAccessStatus::Allowed) return {};
-            Wh_Log(L"WirelessMenu: radio change refused, status %d", static_cast<int>(status));
+            Wh_Log(L"WirelessQuickSettings: radio change refused, status %d", static_cast<int>(status));
         } catch (winrt::hresult_error const& error) {
-            Wh_Log(L"WirelessMenu: radio change failed: 0x%08X",
+            Wh_Log(L"WirelessQuickSettings: radio change failed: 0x%08X",
                    static_cast<unsigned>(error.code()));
         } catch (...) {
         }
@@ -1372,7 +1372,7 @@ std::wstring SendAudioCommand(const PairedDevice& device, bool connect) {
             if (SUCCEEDED(result)) {
                 sent = true;
             } else {
-                Wh_Log(L"WirelessMenu: Bluetooth audio command failed: 0x%08lX",
+                Wh_Log(L"WirelessQuickSettings: Bluetooth audio command failed: 0x%08lX",
                        static_cast<unsigned long>(result));
             }
         }
@@ -1395,9 +1395,9 @@ std::wstring RemovePairedDevice(const PairedDevice& device) {
             status == enumeration::DeviceUnpairingResultStatus::AlreadyUnpaired) {
             return {};
         }
-        Wh_Log(L"WirelessMenu: unpairing failed, status %d", static_cast<int>(status));
+        Wh_Log(L"WirelessQuickSettings: unpairing failed, status %d", static_cast<int>(status));
     } catch (winrt::hresult_error const& error) {
-        Wh_Log(L"WirelessMenu: unpairing failed: 0x%08X", static_cast<unsigned>(error.code()));
+        Wh_Log(L"WirelessQuickSettings: unpairing failed: 0x%08X", static_cast<unsigned>(error.code()));
     } catch (...) {
     }
     return L"Couldn't remove this device.";
@@ -1566,7 +1566,7 @@ void AddNearbyWatcher(bool lowEnergy) {
         g_searches.push_back(std::move(search));
         if (!lowEnergy) g_searchClassicStart.store(GetTickCount64());
     } catch (winrt::hresult_error const& error) {
-        Wh_Log(L"WirelessMenu: looking for Bluetooth devices failed: 0x%08X",
+        Wh_Log(L"WirelessQuickSettings: looking for Bluetooth devices failed: 0x%08X",
                static_cast<unsigned>(error.code()));
         StopNearbySearch(false);
         g_searchFailedAt = GetTickCount64();
@@ -1787,7 +1787,7 @@ std::wstring PairWithDevice(const PairRequest& request, bool* paired) {
                 try {
                     AnswerPairing(key, args);
                 } catch (...) {
-                    Wh_Log(L"WirelessMenu: answering a pairing request failed");
+                    Wh_Log(L"WirelessQuickSettings: answering a pairing request failed");
                 }
             });
         auto operation = custom.PairAsync(
@@ -1816,7 +1816,7 @@ std::wstring PairWithDevice(const PairRequest& request, bool* paired) {
             *paired = true;
             return {};
         }
-        Wh_Log(L"WirelessMenu: pairing failed, status %d", static_cast<int>(status));
+        Wh_Log(L"WirelessQuickSettings: pairing failed, status %d", static_cast<int>(status));
         if (declined) return {};
         switch (status) {
             case DevicePairingResultStatus::AuthenticationFailure:
@@ -1828,7 +1828,7 @@ std::wstring PairWithDevice(const PairRequest& request, bool* paired) {
                 return L"Couldn't pair. Make sure it's in pairing mode.";
         }
     } catch (winrt::hresult_error const& error) {
-        Wh_Log(L"WirelessMenu: pairing failed: 0x%08X", static_cast<unsigned>(error.code()));
+        Wh_Log(L"WirelessQuickSettings: pairing failed: 0x%08X", static_cast<unsigned>(error.code()));
     } catch (...) {
     }
     return L"Couldn't pair. Make sure it's in pairing mode.";
@@ -1884,7 +1884,7 @@ DWORD WINAPI PairThread(LPVOID parameter) {
                                                : std::wstring();
         winrt::uninit_apartment();
     } catch (...) {
-        Wh_Log(L"WirelessMenu: pairing thread COM initialization failed");
+        Wh_Log(L"WirelessQuickSettings: pairing thread COM initialization failed");
     }
     PostPrompt({});
     if (paired) {
@@ -2027,7 +2027,7 @@ DWORD WINAPI WorkerProc(LPVOID) {
     try {
         winrt::init_apartment(winrt::apartment_type::multi_threaded);
     } catch (...) {
-        Wh_Log(L"WirelessMenu: worker COM initialization failed");
+        Wh_Log(L"WirelessQuickSettings: worker COM initialization failed");
         return 1;
     }
     OpenWlan();
@@ -2084,7 +2084,7 @@ void StartWorker() {
     if (!g_promptAnswered) g_promptAnswered = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     g_workerThread = CreateThread(nullptr, 0, WorkerProc, nullptr, 0, nullptr);
     if (!g_workerThread) {
-        Wh_Log(L"WirelessMenu: worker thread failed, error %lu", GetLastError());
+        Wh_Log(L"WirelessQuickSettings: worker thread failed, error %lu", GetLastError());
     }
 }
 
@@ -2097,7 +2097,7 @@ void StopWorker() {
         if (WaitForSingleObject(g_workerThread, 4000) == WAIT_OBJECT_0) {
             CloseHandle(g_workerThread);
         } else {
-            Wh_Log(L"WirelessMenu: worker did not stop in time");
+            Wh_Log(L"WirelessQuickSettings: worker did not stop in time");
         }
         g_workerThread = nullptr;
     }
@@ -2225,7 +2225,7 @@ bool g_transparencyFailed;
 
 HWND g_entry;
 HWND g_entryEdit;
-constexpr PCWSTR ENTRY_CLASS = L"WindhawkBetterWirelessMenuEntry";
+constexpr PCWSTR ENTRY_CLASS = L"WindhawkWirelessQuickSettingsEntry";
 
 // Animation, as in the mixer. Times are AnimationClock() values, in
 // microseconds.
@@ -2409,12 +2409,12 @@ void ApplyBackdropBlur(HWND hWnd) {
         policy.flags = 2;
         policy.gradientColor = 0x01000000 | (g_theme.background & 0x00FFFFFF);
         if (setWindowCompositionAttribute(hWnd, &data)) return;
-        Wh_Log(L"WirelessMenu: frosted glass backdrop unavailable; using plain blur");
+        Wh_Log(L"WirelessQuickSettings: frosted glass backdrop unavailable; using plain blur");
         policy = {};
     }
     policy.state = blur ? AccentState::BlurBehind : AccentState::Disabled;
     if (!setWindowCompositionAttribute(hWnd, &data) && blur) {
-        Wh_Log(L"WirelessMenu: backdrop blur unavailable");
+        Wh_Log(L"WirelessQuickSettings: backdrop blur unavailable");
     }
 }
 
@@ -2433,7 +2433,7 @@ void ApplyTransparencyStyle(HWND hWnd) {
         SetLastError(0);
         if (!SetWindowLongPtrW(hWnd, GWL_EXSTYLE, next) && GetLastError()) {
             g_transparencyFailed = true;
-            Wh_Log(L"WirelessMenu: could not enable background transparency");
+            Wh_Log(L"WirelessQuickSettings: could not enable background transparency");
         }
         SetWindowPos(hWnd, nullptr, 0, 0, 0, 0,
             SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
@@ -4140,7 +4140,7 @@ void PaintFlyout(HWND hWnd) {
             PaceAnimation(hWnd);
             return;
         }
-        Wh_Log(L"WirelessMenu: transparent rendering failed, error %lu", GetLastError());
+        Wh_Log(L"WirelessQuickSettings: transparent rendering failed, error %lu", GetLastError());
         g_transparencyFailed = true;
         ApplyTransparencyStyle(hWnd);
     }
@@ -4424,10 +4424,10 @@ DWORD WINAPI ProfileDialogThread(LPVOID parameter) {
                        : nullptr;
     WLAN_REASON_CODE reason = 0;
     if (!edit) {
-        Wh_Log(L"WirelessMenu: the network properties dialog is not available");
+        Wh_Log(L"WirelessQuickSettings: the network properties dialog is not available");
     } else if (DWORD result = edit(1, dialog->profile.c_str(), &dialog->adapter, nullptr,
                                    WLConnectionPage, nullptr, &reason)) {
-        Wh_Log(L"WirelessMenu: network properties failed: %lu, reason %lu", result, reason);
+        Wh_Log(L"WirelessQuickSettings: network properties failed: %lu, reason %lu", result, reason);
     }
     if (module) FreeLibrary(module);
     if (SUCCEEDED(com)) CoUninitialize();
@@ -5074,7 +5074,7 @@ HICON CreateTrayIcon(int pixels, const std::vector<GlyphLayer>& layers) {
 void UpdateTrayIcon(HWND hWnd, bool force) {
     std::wstring key;
     std::vector<GlyphLayer> layers = TrayGlyphs(&key);
-    std::wstring tip = g_state.loaded ? TrayTip() : L"Better Wireless Menu";
+    std::wstring tip = g_state.loaded ? TrayTip() : L"Wireless Quick Settings";
     key += TaskbarUsesLightTheme() ? L":light" : L":dark";
     HWND taskbar = FindWindowW(L"Shell_TrayWnd", nullptr);
     UINT trayDpi = taskbar ? GetDpiForWindow(taskbar) : 96;
@@ -5100,7 +5100,7 @@ void UpdateTrayIcon(HWND hWnd, bool force) {
         }
     }
     if (g_hWnd.load() == hWnd && !Shell_NotifyIconW(NIM_MODIFY, &data)) {
-        Wh_Log(L"WirelessMenu: tray icon update failed");
+        Wh_Log(L"WirelessQuickSettings: tray icon update failed");
     }
     if (icon) {
         if (g_trayIcon) DestroyIcon(g_trayIcon);
@@ -5150,7 +5150,7 @@ void AddTrayIcon(HWND hWnd) {
     data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_GUID | NIF_SHOWTIP;
     data.uCallbackMessage = WM_APP_TRAY;
     data.hIcon = g_trayIcon ? g_trayIcon : LoadIconW(nullptr, IDI_APPLICATION);
-    wcscpy_s(data.szTip, g_trayTip.empty() ? L"Better Wireless Menu" : g_trayTip.c_str());
+    wcscpy_s(data.szTip, g_trayTip.empty() ? L"Wireless Quick Settings" : g_trayTip.c_str());
     if (!Shell_NotifyIconW(NIM_ADD, &data)) {
         // A GUID can remain associated with an earlier Windhawk executable path.
         // Keep the same identity mode for all later operations on this icon.
@@ -5158,10 +5158,10 @@ void AddTrayIcon(HWND hWnd) {
         data.guidItem = {};
         g_trayUsesGuid = false;
         if (!Shell_NotifyIconW(NIM_ADD, &data)) {
-            Wh_Log(L"WirelessMenu: tray icon registration failed");
+            Wh_Log(L"WirelessQuickSettings: tray icon registration failed");
             return;
         }
-        Wh_Log(L"WirelessMenu: tray icon registered using window/ID fallback");
+        Wh_Log(L"WirelessQuickSettings: tray icon registered using window/ID fallback");
     }
     data.uVersion = NOTIFYICON_VERSION_4;
     g_trayVersion4 = Shell_NotifyIconW(NIM_SETVERSION, &data) != FALSE;
@@ -5206,7 +5206,7 @@ void ShowTrayMenu(HWND hWnd, int x, int y) {
     if (g_menuOpen) return;
     HMENU menu = CreatePopupMenu();
     if (!menu) return;
-    AppendMenuW(menu, MF_STRING | MF_DEFAULT, MENU_OPEN, L"Open wireless menu");
+    AppendMenuW(menu, MF_STRING | MF_DEFAULT, MENU_OPEN, L"Open wireless quick settings");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     if (g_state.airplaneMode != RadioStatus::Missing) {
         AppendMenuW(menu, MF_STRING | (g_state.airplaneMode == RadioStatus::On ? MF_CHECKED : 0),
@@ -5741,7 +5741,7 @@ LRESULT CALLBACK WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
             Gdiplus::GdiplusStartupInput startup;
             if (Gdiplus::GdiplusStartup(&g_gdiplusToken, &startup, nullptr) != Gdiplus::Ok) {
                 g_gdiplusToken = 0;
-                Wh_Log(L"WirelessMenu: typography initialization failed; using GDI text");
+                Wh_Log(L"WirelessQuickSettings: typography initialization failed; using GDI text");
             }
             CreateFonts(hWnd);
             UpdateTheme();
@@ -6025,11 +6025,11 @@ LRESULT CALLBACK WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
     return DefWindowProcW(hWnd, message, wParam, lParam);
 }
 
-constexpr PCWSTR WINDOW_CLASS_NAME = L"WindhawkBetterWirelessMenu";
+constexpr PCWSTR WINDOW_CLASS_NAME = L"WindhawkWirelessQuickSettings";
 
 DWORD WINAPI ThreadProc(LPVOID) {
     if (!SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)) {
-        Wh_Log(L"WirelessMenu: per-monitor DPI setup failed, error %lu", GetLastError());
+        Wh_Log(L"WirelessQuickSettings: per-monitor DPI setup failed, error %lu", GetLastError());
     }
     HRESULT comResult = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     if (FAILED(comResult)) {
@@ -6048,7 +6048,7 @@ DWORD WINAPI ThreadProc(LPVOID) {
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     windowClass.lpszClassName = WINDOW_CLASS_NAME;
     if (!RegisterClassExW(&windowClass)) {
-        Wh_Log(L"WirelessMenu: RegisterClassExW failed, error %lu", GetLastError());
+        Wh_Log(L"WirelessQuickSettings: RegisterClassExW failed, error %lu", GetLastError());
         SetEvent(g_windowReadyEvent);
         CoUninitialize();
         return 1;
@@ -6061,14 +6061,14 @@ DWORD WINAPI ThreadProc(LPVOID) {
     entryClass.hCursor = LoadCursorW(nullptr, IDC_IBEAM);
     entryClass.lpszClassName = ENTRY_CLASS;
     if (!RegisterClassExW(&entryClass)) {
-        Wh_Log(L"WirelessMenu: key entry unavailable, error %lu", GetLastError());
+        Wh_Log(L"WirelessQuickSettings: key entry unavailable, error %lu", GetLastError());
     }
 
     HWND hWnd = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST, WINDOW_CLASS_NAME,
                                 L"Wireless", WS_POPUP, 0, 0, 400, 400, nullptr, nullptr,
                                 windowClass.hInstance, nullptr);
     if (!hWnd) {
-        Wh_Log(L"WirelessMenu: CreateWindowExW failed, error %lu", GetLastError());
+        Wh_Log(L"WirelessQuickSettings: CreateWindowExW failed, error %lu", GetLastError());
         UnregisterClassW(ENTRY_CLASS, windowClass.hInstance);
         UnregisterClassW(WINDOW_CLASS_NAME, windowClass.hInstance);
         SetEvent(g_windowReadyEvent);
@@ -6085,7 +6085,7 @@ DWORD WINAPI ThreadProc(LPVOID) {
     BOOL result;
     while ((result = GetMessageW(&message, nullptr, 0, 0)) != 0) {
         if (result == -1) {
-            Wh_Log(L"WirelessMenu: GetMessage failed, error %lu", GetLastError());
+            Wh_Log(L"WirelessQuickSettings: GetMessage failed, error %lu", GetLastError());
             break;
         }
         if (message.hwnd == g_entryEdit && message.message == WM_KEYDOWN) {
@@ -6129,12 +6129,12 @@ BOOL WhTool_ModInit() {
     LoadSettings();
     g_windowReadyEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     if (!g_windowReadyEvent) {
-        Wh_Log(L"WirelessMenu: CreateEvent failed, error %lu", GetLastError());
+        Wh_Log(L"WirelessQuickSettings: CreateEvent failed, error %lu", GetLastError());
         return FALSE;
     }
     g_thread = CreateThread(nullptr, 0, ThreadProc, nullptr, 0, nullptr);
     if (!g_thread) {
-        Wh_Log(L"WirelessMenu: CreateThread failed, error %lu", GetLastError());
+        Wh_Log(L"WirelessQuickSettings: CreateThread failed, error %lu", GetLastError());
         CloseHandle(g_windowReadyEvent);
         g_windowReadyEvent = nullptr;
         return FALSE;
@@ -6155,7 +6155,7 @@ void WhTool_ModUninit() {
         if (result != WAIT_OBJECT_0) {
             // The caller immediately exits this dedicated tool process. Keep
             // handles alive until then: the UI thread might still use them.
-            Wh_Log(L"WirelessMenu: UI shutdown did not complete; exiting the dedicated tool process");
+            Wh_Log(L"WirelessQuickSettings: UI shutdown did not complete; exiting the dedicated tool process");
             return;
         }
         CloseHandle(g_thread);
