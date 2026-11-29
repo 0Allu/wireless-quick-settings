@@ -16,6 +16,8 @@
 /*
 # Wireless Quick Settings
 
+Made in the same style as [Better Volume Mixer](https://windhawk.net/mods/better-volume-mixer).
+
 Wi-Fi and Bluetooth quick settings for Windows 11, in a system tray flyout. Turn
 either radio on or off, join a network, and connect or disconnect Bluetooth
 headphones and speakers without opening Settings.
