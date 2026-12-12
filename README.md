@@ -1,5 +1,11 @@
 # Wireless Quick Settings
 
+![Users](.github/badges/users.svg)
+
+[Official Windhawk mod repository](https://github.com/ramensoftware/windhawk-mods/tree/main/mods/wireless-quick-settings.wh.cpp)
+
+[Official Windhawk mod website](https://windhawk.net/mods/wireless-quick-settings)
+
 Made in the same style as [Better Volume Mixer](https://windhawk.net/mods/better-volume-mixer).
 
 Wi-Fi and Bluetooth quick settings for Windows 11, in a system tray flyout. Turn
