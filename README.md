@@ -12,7 +12,7 @@ Wi-Fi and Bluetooth quick settings for Windows 11, in a system tray flyout. Turn
 either radio on or off, join a network, and connect or disconnect Bluetooth
 headphones and speakers without opening Settings.
 
-![Wireless Quick Settings demo](https://raw.githubusercontent.com/0Allu/wireless-quick-settings/main/assets/wireless-quick-settings-demo.png)
+![Wireless Quick Settings demo](https://raw.githubusercontent.com/0Allu/wireless-quick-settings/main/assets/wireless-quick-settings-demo-1.2.0-2.png)
 
 Click the tray icon to open or close the flyout. If the icon is hidden, open the
 tray overflow menu and drag it onto the taskbar. Middle-click it to open Windows
@@ -32,7 +32,7 @@ Quick Settings.
 * One-click Connect and Disconnect buttons on each row
 * Cancel a connection or pairing before it finishes
 * Airplane mode, Wi-Fi, Bluetooth and mobile hotspot switches in the tray icon's menu, along with Cast and Project
-* Tray icon that shows Wi-Fi signal strength
+* Tray icon that shows Wi-Fi signal strength, or your own icons
 * Compact mode
 * Moves notifications out of the way while the flyout is open
 * Light, dark and system themes, and an optional accent-colored background
@@ -41,6 +41,16 @@ Quick Settings.
 Networks that need a sign-in, such as work or school networks, open the Windows
 network list instead. Non-audio Bluetooth devices connect by themselves or from
 Bluetooth settings.
+
+## Custom tray icons
+
+Set **Custom tray icon** to an icon file, or to a folder with an icon for each
+state. Name the files like this:
+
+![Tray icons and their file names](https://raw.githubusercontent.com/0Allu/wireless-quick-settings/main/assets/custom-tray-icon-names-1.2.0.png)
+
+`.ico`, `.svg`, `.png`, `.jpg`, `.bmp` and `.gif` files work. If a signal strength
+is missing, the closest one is used.
 
 ## Hide the Windows network icon
 
